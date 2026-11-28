@@ -8,6 +8,10 @@ CBLOCK 0x000
     #include "../HeaderFiles/timer_cblock.inc"
 ENDC
 
+CBLOCK 0x010
+    #include "../HeaderFiles/display_loop_cblock.inc"
+ENDC
+
 ORG 0000H
     GOTO INIT
 ORG 0008H
