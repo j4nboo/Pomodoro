@@ -1,7 +1,7 @@
     CLRF    LATD
-    CLRF    LATB
+    CLRF    LATC
     CLRF    TRISD
-    CLRF    TRISB
+    CLRF    TRISC
     CLRF    DIGIT_IDX
     CLRF    TMR2
     MOVLW   .124            ; 125 counts x 16 us = 2 ms
