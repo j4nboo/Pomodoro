@@ -1,2 +1,9 @@
 pomodoro_timer.mcw
 pomodoro_timer.mcs
+# MPASM and MPLINK build outputs
+*.[oO]
+*.lst
+*.[hH][eE][xX]
+*.err
+*.cof
+*.map
