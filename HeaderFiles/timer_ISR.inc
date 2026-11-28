@@ -9,7 +9,7 @@ TMR0_ISR
     MOVFF TMR0_PRELOAD_LOW, TMR0L
 
     ;Decrement TMR0_COUNTER
-    DECF TMR0_COUNTER, F
+    CALL DEC_TIMER
 
     ;Clear TMR0 Interrupt Flag
     BCF INTCON,TMR0IF

@@ -34,9 +34,16 @@ INIT
     BSF     INTCON, GIE
 
 MAIN
-    MOVFF TMR0_COUNTER, PORTD
+    ;MOVFF TMR0_COUNTER, PORTD
+
     GOTO MAIN
 
 #include "../HeaderFiles/timer_ISR.inc"
+
+;DEC_TIMER (function name, input: 16-bit BCD, output: 16-bit BCD)
+#include "../HeaderFiles/decrement_4_digit_bcd_timer.inc"
+
+;bcd_7seg (function name, input: 8-bit BCD, output: 7-segment code)
+#include "../HeaderFiles/bcd_to_7seg.inc"
 
 END
