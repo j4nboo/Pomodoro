@@ -1,47 +1,41 @@
-LIST	    P=18F4520
+    LIST	    P=18F4520
 #include    <P18F4520.INC>
-CONFIG	    OSC = XT
-CONFIG	    WDT = OFF
-CONFIG	    LVP = OFF
+    CONFIG	    OSC = XT
+    CONFIG	    WDT = OFF
+    CONFIG	    LVP = OFF
+    CONFIG      XINST = OFF
 
-CBLOCK 0x000
-    #include "../HeaderFiles/timer_cblock.inc"
-ENDC
+#include "../HeaderFiles/timer_cblock.inc"
 
-CBLOCK 0x010
-    #include "../HeaderFiles/display_loop_cblock.inc"
-ENDC
+#include "../HeaderFiles/display_loop_cblock.inc"
 
-ORG 0000H
+    ORG 0000H
     GOTO INIT
-ORG 0008H
+    ORG 0008H
     #include "../HeaderFiles/timer_interrupt_handling.inc"
 
     ;s.t. If interrupted in STATUS sensitive instructions, the STATUS register will be restored to its original value
     RETFIE FAST
 
-ORG 00100H
+    ORG 00100H
 INIT
 
     ;Digital I/O Configuration
     MOVLW   0x0F
     MOVWF   ADCON1
 
-    ;Setup Port D (8 LEDs)
-    CLRF    TRISD
-
-    MOVLW   0xFF
-    MOVWF   PORTD
-
+    MOVLW   0x25        ; Begin a 25:00 Pomodoro
+    MOVWF   BCD_HI
+    CLRF    BCD_LO
+    #include "../HeaderFiles/display_loop_init.inc"
     #include "../HeaderFiles/timer_init.inc"
 
     BSF     INTCON, GIE
 
 MAIN
-    ;MOVFF TMR0_COUNTER, PORTD
-
     GOTO MAIN
 
+#include "../HeaderFiles/display_loop.inc"
 #include "../HeaderFiles/timer_ISR.inc"
 
 ;DEC_TIMER (function name, input: 16-bit BCD, output: 16-bit BCD)
@@ -50,4 +44,6 @@ MAIN
 ;bcd_7seg (function name, input: 8-bit BCD, output: 7-segment code)
 #include "../HeaderFiles/bcd_to_7seg.inc"
 
-END
+    END
+
+

@@ -1,44 +1,44 @@
-Display_Loop:
-        ; --- 1. INITIALIZE SOFTWARE STACK POINTER ---
-        LFSR    0, STACK_BASE   ; Point FSR0 to start of stack buffer
+Refresh_One_Digit:
+    ;MOVFF   input, SAVED_INPUT
+    ;MOVFF   TBLPTRL, saved_tblptrl
+    ;MOVFF   TBLPTRH, saved_tblptrh
+    ;MOVFF   TBLPTRU, saved_tblptru
+    ;MOVFF   TABLAT, saved_tablat
 
-        ; --- 2. PUSH 4 NIBBLES IN REVERSE ORDER (LIFO) ---
-        ; Push 4th digit (PORTB = 0x03): BCD_LO lower nibble
-        MOVF    BCD_LO, W
-        ANDLW   0x0F
-        MOVWF   POSTINC0
+    MOVF    DIGIT_IDX, W
+    BNZ     Pop_Current_Digit
+    ; Snapshot MM:SS once per scan. Push rightmost digit first.
+    LFSR    1, STACK_BASE
+    MOVF    BCD_LO, W
+    ANDLW   0x0F
+    MOVWF   POSTINC1
+    SWAPF   BCD_LO, W
+    ANDLW   0x0F
+    MOVWF   POSTINC1
+    MOVF    BCD_HI, W
+    ANDLW   0x0F
+    MOVWF   POSTINC1
+    SWAPF   BCD_HI, W
+    ANDLW   0x0F
+    MOVWF   POSTINC1
 
-        ; Push 3rd digit (PORTB = 0x02): BCD_LO upper nibble
-        SWAPF   BCD_LO, W       ; Swap nibbles so upper nibble is in bits 3..0
-        ANDLW   0x0F
-        MOVWF   POSTINC0
+Pop_Current_Digit:
+    ; PIC18 has no PREDEC1. This stack lies entirely within page zero.
+    DECF    FSR1L, F
+    MOVFF   INDF1, input
+    CALL    bcd_7seg
+    CLRF    LATC
+    MOVFF   DIGIT_IDX, LATD
+    MOVWF   LATC
 
-        ; Push 2nd digit (PORTB = 0x01): BCD_HI lower nibble
-        MOVF    BCD_HI, W
-        ANDLW   0x0F
-        MOVWF   POSTINC0
-
-        ; Push 1st digit (PORTB = 0x00): BCD_HI upper nibble
-        SWAPF   BCD_HI, W
-        ANDLW   0x0F
-        MOVWF   POSTINC0
-
-        ; --- 3. POP & MULTIPLEX DISPLAY LOOP ---
-        CLRF    DIGIT_IDX       ; Start at = 0x00
-        MOVLW   4
-        MOVWF   LOOP_CNT        ; LOOP_CNT = 4. 4 digits to display
-
-Pop_Next_Digit:
-        MOVF    PREDEC0, W
-        MOVWF   input
-        CALL    bcd_7seg
-        MOVWF   PORTD           ; Output 7-segment pattern
-
-        MOVFF    DIGIT_IDX, PORTB           ; Select digit (0x00 -> 0x01 -> 0x02 -> 0x03)
-        CALL    Delay ;TODO: gotta change to a TMR2 s.t. no halting in the main loop
-
-        INCF    DIGIT_IDX, F    ; Next digit position
-        DECFSZ  LOOP_CNT, F     ; Decrement counter, skip if 0
-        GOTO    Pop_Next_Digit
-
-        GOTO    Display_Loop    ; Repeat refresh cycle
+    ;when DIGIT_IDX = 4, it will wrap to 0, and the next digit will be displayed on the next scan.
+    INCF    DIGIT_IDX, F
+    MOVLW   B'00000011'
+    ANDWF   DIGIT_IDX, F
+    ;MOVFF   saved_tablat, TABLAT
+    ;MOVFF   saved_tblptru, TBLPTRU
+    ;MOVFF   saved_tblptrh, TBLPTRH
+    ;MOVFF   saved_tblptrl, TBLPTRL
+    ;MOVFF   SAVED_INPUT, input
+    BCF     PIR1, TMR2IF
+    RETURN

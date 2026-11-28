@@ -1,6 +1,3 @@
-;TMR0_COUNTER Setup
-    MOVWF   TMR0_COUNTER
-
     ;Setup T0CON
     ;0 - TMR0 OFF, 0 - T08BIT (16-bit), 0 - T0CS (Clock Source = Instruction Cycle Clock), 
     ;0 - T0SE (T0CKI pin not used, so doesn't matter), 0 - PSA (Prescaler is assigned), PS = 101 (Prescaler = 1:64)
