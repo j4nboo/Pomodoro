@@ -2,7 +2,7 @@
 DIGIT_IDX
 SAVED_INPUT
 STACK_BASE:4
-;input
+input
 ;saved_tblptrl
 ;saved_tblptrh
 ;saved_tblptru
