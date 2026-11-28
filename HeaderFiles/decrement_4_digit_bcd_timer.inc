@@ -21,7 +21,7 @@ CHK_SEC_TENS:
         MOVLW   0xF0
         ANDWF   BCD_LO, W
         SUBLW   0x50            ; C = 0 if > 5 (wraps 0x0 -> 0xF)
-        BC      DONE            ; Still 00..59, no borrow to minutes
+        BC      DEC_TIMER_DONE            ; Still 00..59, no borrow to minutes
         MOVLW   0xA0
         SUBWF   BCD_LO, F       ; 0xF9 - 0xA0 = 0x59
 
@@ -41,12 +41,12 @@ CHK_MIN_TENS:
         MOVLW   0xF0
         ANDWF   BCD_HI, W
         SUBLW   0x90            ; C = 0 if > 9
-        BC      DONE            ; Still 00..99, done
+        BC      DEC_TIMER_DONE            ; Still 00..99, done
         MOVLW   0x60
         SUBWF   BCD_HI, F       ; 0xF9 - 0x60 = 0x99
 
         ; Wrapped past 00:00 -> 99:59
         BSF     UNDERFLOW, 0
 
-DONE:
+DEC_TIMER_DONE:
         RETURN
