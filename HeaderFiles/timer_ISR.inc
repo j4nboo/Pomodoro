@@ -17,6 +17,21 @@ TMR0_ISR
     GOTO    TIMER0_TICK_DONE
 
 TIMER0_DECREMENT:
+    ; A minute boundary is the 00 seconds tick. Preserve the displayed
+    ; minute before decrementing, and predict the next minute value.
+    MOVF    BCD_LO, F
+    BNZ     TIMER0_DECREMENT_SECONDS
+    MOVFF   BCD_HI, EEPROM_SAVED_MINUTES
+    CALL    EEPROM_PREDICT_MINUTES
+    ;TODO: this prediction is kinda bad, gotta do the prediction on next BNZ TIMER0_DECREMENT_SECONDS
+    CALL    DEC_TIMER
+    MOVF    EEPROM_PREDICTED_MINUTES, W
+    CPFSEQ  BCD_HI
+    GOTO    HALT_ROUTINE
+    CALL    EEPROM_SAVE_RECORD
+    GOTO    TIMER0_TICK_DONE
+
+TIMER0_DECREMENT_SECONDS:
     CALL    DEC_TIMER
     GOTO    TIMER0_TICK_DONE
 

@@ -20,6 +20,10 @@
     RETFIE FAST
 
     ORG 00100H
+HALT_ROUTINE:
+    ;TODO: Disable interrupts, display X in one of the screens (so that we don't need to update scren position)
+    GOTO    HALT_ROUTINE
+
 INIT
 
     ;Digital I/O Configuration
@@ -30,6 +34,8 @@ INIT
     MOVWF   BCD_HI
     CLRF    BCD_LO
     CLRF    TIMER_MODE ; Start with the focus preset
+    CLRF    EEPROM_SLOT
+    CLRF    EEPROM_SESSION_COUNT
     #include "../HeaderFiles/display_loop_init.inc"
     #include "../HeaderFiles/timer_init.inc"
     #include "../HeaderFiles/button_init.inc"
@@ -41,6 +47,7 @@ MAIN
 
 #include "../HeaderFiles/display_loop.inc"
 #include "../HeaderFiles/timer_ISR.inc"
+#include "../HeaderFiles/eeprom.inc"
 #include "../HeaderFiles/button_ISR.inc"
 
 ;DEC_TIMER (function name, input: 16-bit BCD, output: 16-bit BCD)
