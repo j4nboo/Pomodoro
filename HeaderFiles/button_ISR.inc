@@ -22,15 +22,20 @@ RB_CHANGE_ISR:
     BCF     INTCON, RBIF
     BCF     INTCON, RBIE       ; disable IOC until stable debounce sample
     MOVLW   .10                ; 10 x 2 ms = 20 ms
-    MOVWF   BUTTON_DEBOUNCE_TICKS
+    MOVWF   RBI_DEBOUNCE_TICKS
     RETURN
 
 ; Called on every 2 ms Timer2 interrupt. Sample after 20 ms quiet time.
 BUTTON_DEBOUNCE_TICK:
     CALL    INT0_DEBOUNCE_TICK
-    MOVF    BUTTON_DEBOUNCE_TICKS, F
+    CALL    RBI_DEBOUNCE_TICK
+    RETURN
+
+; Debounce RB4..RB7 IOC buttons after 20 ms.
+RBI_DEBOUNCE_TICK:
+    MOVF    RBI_DEBOUNCE_TICKS, F
     BZ      BUTTON_DEBOUNCE_DONE
-    DECF    BUTTON_DEBOUNCE_TICKS, F
+    DECF    RBI_DEBOUNCE_TICKS, F
     BNZ     BUTTON_DEBOUNCE_DONE
 
     MOVFF   PORTB, BUTTON_STATE_SAMPLE
@@ -73,7 +78,7 @@ INT0_DEBOUNCE_TICK:
     BNZ     STARTSTOP_DB_DONE
     MOVFF   PORTB, BUTTON_STATE_SAMPLE
     BCF     INTCON, INT0IF
-    BTFSC   PORTB, 0            ; high means released or rejected bounce
+    BTFSC   BUTTON_STATE_SAMPLE, 0 ; high means released or rejected bounce
     GOTO    INT0_REENABLE
     BTG     T0CON, TMR0ON
 INT0_REENABLE:
