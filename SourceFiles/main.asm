@@ -37,7 +37,13 @@ INIT
     CLRF    BCD_LO
     CLRF    TIMER_MODE ; Start with the focus preset
     CLRF    EEPROM_SLOT
+    MOVF    BCD_HI, W 
+    MOVWF   EEPROM_SAVED_MINUTES
+    MOVWF   EEPROM_PREDICTED_MINUTES
+    DECF    EEPROM_PREDICTED_MINUTES, F
+    CALL    EEPROM_PREDICT_MINUTES
     CLRF    EEPROM_SESSION_COUNT
+    CALL    EEPROM_SAVE_RECORD
     #include "../HeaderFiles/display_loop_init.inc"
     #include "../HeaderFiles/timer_init.inc"
     #include "../HeaderFiles/button_init.inc"
@@ -60,6 +66,7 @@ MAIN
 
     ;TODO: Add watchdog timer, because I will add halting code for prediction not matching with timer to be saved in EEPROM.
     ;TODO: Setup it so that on the next reset I can see the error log.
+    ;TODO: Setup it so that on the next reboot, I fall back to the last saved state, and if the last saved state is correpted as well go further until you reach the last data available (the one after current_slot, i.e. current_slot + 6), if none of them were uncorrupted, fallback to default state: 25 focus, 5 break, 0 sessions_count, Saved_minutes = 25, 24 predicted minutes.
 
     END
 
