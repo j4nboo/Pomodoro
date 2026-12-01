@@ -41,16 +41,17 @@ TIMER_FINISH_ROUTINE:
 
 FOCUS_FINISHED:
     ; Focus ends: load 05:00.
-    MOVLW   0x01
+    MOVLW   0x02
     MOVWF   BCD_HI
     CLRF    BCD_LO
     BSF     TIMER_MODE, 0
     BCF     T0CON, TMR0ON
+    GOTO    HALT_ROUTINE
     GOTO    TIMER0_TICK_DONE
 
 BREAK_FINISHED:
     ; Break ends: load 25:00.
-    MOVLW   0x02
+    MOVLW   0x01
     MOVWF   BCD_HI
     CLRF    BCD_LO
     BCF     TIMER_MODE, 0

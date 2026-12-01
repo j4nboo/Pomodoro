@@ -37,6 +37,7 @@ file_009=.
 file_010=.
 file_011=.
 file_012=.
+file_013=.
 [GENERATED_FILES]
 file_000=no
 file_001=no
@@ -51,6 +52,7 @@ file_009=no
 file_010=no
 file_011=no
 file_012=no
+file_013=no
 [OTHER_FILES]
 file_000=no
 file_001=no
@@ -65,6 +67,7 @@ file_009=no
 file_010=no
 file_011=no
 file_012=no
+file_013=no
 [FILE_INFO]
 file_000=SourceFiles\main.asm
 file_001=HeaderFiles\bcd_to_7seg.inc
@@ -75,10 +78,11 @@ file_005=HeaderFiles\decrement_4_digit_bcd_timer.inc
 file_006=HeaderFiles\display_loop.inc
 file_007=HeaderFiles\display_loop_cblock.inc
 file_008=HeaderFiles\display_loop_init.inc
-file_009=HeaderFiles\interrupt_handling.inc
-file_010=HeaderFiles\timer_cblock.inc
-file_011=HeaderFiles\timer_init.inc
-file_012=HeaderFiles\timer_ISR.inc
+file_009=HeaderFiles\eeprom.inc
+file_010=HeaderFiles\interrupt_handling.inc
+file_011=HeaderFiles\timer_cblock.inc
+file_012=HeaderFiles\timer_init.inc
+file_013=HeaderFiles\timer_ISR.inc
 [SUITE_INFO]
 suite_guid={6B3DAA78-59C1-46DD-B6AA-DBDAE4E06484}
 suite_state=generate-absolute-code

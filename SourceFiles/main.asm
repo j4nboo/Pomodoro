@@ -21,7 +21,9 @@
 
     ORG 00100H
 HALT_ROUTINE:
-    ;TODO: Disable interrupts, display X in one of the screens (so that we don't need to update scren position)
+    BCF     INTCON, GIE
+    MOVLW   B'01110110'
+    MOVWF   LATC
     GOTO    HALT_ROUTINE
 
 INIT
@@ -30,7 +32,7 @@ INIT
     MOVLW   0x0F
     MOVWF   ADCON1
 
-    MOVLW   0x2        ; Begin a 25:00 Pomodoro
+    MOVLW   0x1        ; Begin a 25:00 Pomodoro
     MOVWF   BCD_HI
     CLRF    BCD_LO
     CLRF    TIMER_MODE ; Start with the focus preset
@@ -57,6 +59,7 @@ MAIN
 #include "../HeaderFiles/bcd_to_7seg.inc"
 
     ;TODO: Add watchdog timer, because I will add halting code for prediction not matching with timer to be saved in EEPROM.
+    ;TODO: Setup it so that on the next reset I can see the error log.
 
     END
 
