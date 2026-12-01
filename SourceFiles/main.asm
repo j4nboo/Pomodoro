@@ -9,10 +9,12 @@
 
 #include "../HeaderFiles/display_loop_cblock.inc"
 
+#include "../HeaderFiles/button_cblock.inc"
+
     ORG 0000H
     GOTO INIT
     ORG 0008H
-    #include "../HeaderFiles/timer_interrupt_handling.inc"
+    #include "../HeaderFiles/interrupt_handling.inc"
 
     ;s.t. If interrupted in STATUS sensitive instructions, the STATUS register will be restored to its original value
     RETFIE FAST
@@ -29,6 +31,7 @@ INIT
     CLRF    BCD_LO
     #include "../HeaderFiles/display_loop_init.inc"
     #include "../HeaderFiles/timer_init.inc"
+    #include "../HeaderFiles/button_init.inc"
 
     BSF     INTCON, GIE
 
@@ -37,6 +40,7 @@ MAIN
 
 #include "../HeaderFiles/display_loop.inc"
 #include "../HeaderFiles/timer_ISR.inc"
+#include "../HeaderFiles/button_ISR.inc"
 
 ;DEC_TIMER (function name, input: 16-bit BCD, output: 16-bit BCD)
 #include "../HeaderFiles/decrement_4_digit_bcd_timer.inc"
