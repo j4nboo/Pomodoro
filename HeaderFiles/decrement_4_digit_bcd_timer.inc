@@ -42,6 +42,7 @@ CHK_MIN_TENS:
         ANDWF   BCD_HI, W
         SUBLW   0x90            ; C = 0 if > 9
         BC      DEC_TIMER_DONE            ; Still 00..99, done
+        ; TODO: remove wrapping below, and add stopping routine when timer reaches 00:00.
         MOVLW   0x60
         SUBWF   BCD_HI, F       ; 0xF9 - 0x60 = 0x99
 
