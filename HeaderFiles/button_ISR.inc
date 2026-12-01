@@ -17,29 +17,48 @@ INT2_ISR:
 RB_CHANGE_ISR:
     MOVFF    PORTB, BUTTON_PORTB_SAMPLE
     BCF     INTCON, RBIF
+    BCF     INTCON, RBIE       ; disable IOC until stable debounce sample
+    MOVLW   .10                ; 10 x 2 ms = 20 ms
+    MOVWF   BUTTON_DEBOUNCE_TICKS
+    RETURN
 
-    ; RB5 is minute-up. Process one action per physical press.
-    BTFSC   BUTTON_PORTB_SAMPLE, 5
-    GOTO    RB5_RELEASED
+; Called on every 2 ms Timer2 interrupt. Sample after 20 ms quiet time.
+BUTTON_DEBOUNCE_TICK:
+    MOVF    BUTTON_DEBOUNCE_TICKS, F
+    BZ      BUTTON_DEBOUNCE_DONE
+    DECF    BUTTON_DEBOUNCE_TICKS, F
+    BNZ     BUTTON_DEBOUNCE_DONE
+
+    MOVFF   PORTB, BUTTON_STATE_SAMPLE
+    BCF     INTCON, RBIF
+
+    ; A stable low is a press. Held bits suppress repeat until release.
+    BTFSC   BUTTON_STATE_SAMPLE, 5
+    GOTO    DEBOUNCE_RB5_RELEASED
     BTFSC   BUTTON_HELD, 5
-    GOTO    CHECK_RB6
+    GOTO    DEBOUNCE_RB6
     BSF     BUTTON_HELD, 5
     CALL    INCREMENT_MINUTES
-    GOTO    CHECK_RB6
-RB5_RELEASED:
+    GOTO    DEBOUNCE_RB6
+DEBOUNCE_RB5_RELEASED:
     BCF     BUTTON_HELD, 5
 
-CHECK_RB6:
-    ; RB6 is minute-down. Process one action per physical press.
-    BTFSC   BUTTON_PORTB_SAMPLE, 6
-    GOTO    RB6_RELEASED
+DEBOUNCE_RB6:
+    BTFSC   BUTTON_STATE_SAMPLE, 6
+    GOTO    DEBOUNCE_RB6_RELEASED
     BTFSC   BUTTON_HELD, 6
-    RETURN
+    GOTO    BUTTON_DEBOUNCE_ENABLE
     BSF     BUTTON_HELD, 6
     CALL    DECREMENT_MINUTES
-    RETURN
-RB6_RELEASED:
+    GOTO    BUTTON_DEBOUNCE_ENABLE
+DEBOUNCE_RB6_RELEASED:
     BCF     BUTTON_HELD, 6
+
+BUTTON_DEBOUNCE_ENABLE:
+    MOVF    PORTB, W
+    BCF     INTCON, RBIF
+    BSF     INTCON, RBIE
+BUTTON_DEBOUNCE_DONE:
     RETURN
 
 ; Packed BCD minutes 00..99. Seconds BCD_LO are deliberately untouched.

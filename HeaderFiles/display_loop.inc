@@ -41,4 +41,5 @@ Pop_Current_Digit:
     ;MOVFF   saved_tblptrl, TBLPTRL
     ;MOVFF   SAVED_INPUT, input
     BCF     PIR1, TMR2IF
+    CALL    BUTTON_DEBOUNCE_TICK
     RETURN
