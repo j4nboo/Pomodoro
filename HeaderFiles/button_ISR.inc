@@ -2,6 +2,9 @@
 ; Their application actions will be added with START, SET and MODE logic.
 INT0_ISR:
     BCF     INTCON, INT0IF
+    BCF     INTCON, INT0IE      ; mask RB0 during debounce
+    MOVLW   .10                 ; 10 x 2 ms = 20 ms
+    MOVWF   INT0_DEBOUNCE_TICKS
     RETURN
 
 INT1_ISR:
@@ -24,6 +27,7 @@ RB_CHANGE_ISR:
 
 ; Called on every 2 ms Timer2 interrupt. Sample after 20 ms quiet time.
 BUTTON_DEBOUNCE_TICK:
+    CALL    INT0_DEBOUNCE_TICK
     MOVF    BUTTON_DEBOUNCE_TICKS, F
     BZ      BUTTON_DEBOUNCE_DONE
     DECF    BUTTON_DEBOUNCE_TICKS, F
@@ -59,6 +63,23 @@ BUTTON_DEBOUNCE_ENABLE:
     BCF     INTCON, RBIF
     BSF     INTCON, RBIE
 BUTTON_DEBOUNCE_DONE:
+    RETURN
+
+; Confirm RB0 is still low after 20 ms, then toggle Timer0 once.
+INT0_DEBOUNCE_TICK:
+    MOVF    INT0_DEBOUNCE_TICKS, F
+    BZ      STARTSTOP_DB_DONE
+    DECF    INT0_DEBOUNCE_TICKS, F
+    BNZ     STARTSTOP_DB_DONE
+    MOVFF   PORTB, BUTTON_STATE_SAMPLE
+    BCF     INTCON, INT0IF
+    BTFSC   PORTB, 0            ; high means released or rejected bounce
+    GOTO    INT0_REENABLE
+    BTG     T0CON, TMR0ON
+INT0_REENABLE:
+    BCF     INTCON, INT0IF
+    BSF     INTCON, INT0IE
+STARTSTOP_DB_DONE:
     RETURN
 
 ; Packed BCD minutes 00..99. Seconds BCD_LO are deliberately untouched.
