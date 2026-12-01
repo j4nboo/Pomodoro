@@ -33,6 +33,7 @@ BUTTON_DEBOUNCE_TICK:
 
 ; Debounce RB4..RB7 IOC buttons after 20 ms.
 RBI_DEBOUNCE_TICK:
+    ;TODO: UP/DOWN should only work in SET MODE.
     MOVF    RBI_DEBOUNCE_TICKS, F
     BZ      BUTTON_DEBOUNCE_DONE
     DECF    RBI_DEBOUNCE_TICKS, F
