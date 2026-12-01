@@ -49,6 +49,8 @@ MAIN
 ;bcd_7seg (function name, input: 8-bit BCD, output: 7-segment code)
 #include "../HeaderFiles/bcd_to_7seg.inc"
 
+    ;TODO: Add watchdog timer, because I will add halting code for prediction not matching with timer to be saved in EEPROM.
+
     END
 
 
