@@ -8,10 +8,39 @@ TMR0_ISR
     MOVFF TMR0_PRELOAD_HIGH, TMR0H
     MOVFF TMR0_PRELOAD_LOW, TMR0L
 
-    ;Decrement TMR0_COUNTER
-    CALL DEC_TIMER
+    ; Check for 00:00 before decrementing, so the BCD value never wraps.
+    MOVF    BCD_HI, F
+    BNZ     TIMER0_DECREMENT
+    MOVF    BCD_LO, F
+    BNZ     TIMER0_DECREMENT
+    CALL    TIMER_FINISH_ROUTINE
+    GOTO    TIMER0_TICK_DONE
 
-    ;Clear TMR0 Interrupt Flag
-    BCF INTCON,TMR0IF
+TIMER0_DECREMENT:
+    CALL    DEC_TIMER
+
+TIMER_FINISH_ROUTINE:
+    BTFSC   TIMER_MODE, 0
+    GOTO    BREAK_FINISHED
+    GOTO    FOCUS_FINISHED
+
+FOCUS_FINISHED:
+    ; Focus ends: load 05:00.
+    MOVLW   0x02
+    MOVWF   BCD_HI
+    CLRF    BCD_LO
+    BSF     TIMER_MODE, 0
+
+BREAK_FINISHED:
+    ; Break ends: load 25:00.
+    MOVLW   0x1
+    MOVWF   BCD_HI
+    CLRF    BCD_LO
+    BCF     TIMER_MODE, 0
+
+TIMER0_TICK_DONE:
+    ;Clear TMR0 Interrupt Flag, and stop Timer0 until the next START/STOP button press.
+    BCF     T0CON, TMR0ON
+    BCF     INTCON,TMR0IF
 
     RETURN

@@ -1,10 +1,6 @@
 ; Decrements 4-digit packed BCD timer (MM:SS)
 ; BCD_HI = Minutes (00..99), BCD_LO = Seconds (00..59)
-; Sets UNDERFLOW = 1 when wrapping 00:00 -> 99:59
-
 DEC_TIMER:
-        CLRF    UNDERFLOW
-
         ; --- SECONDS (BCD_LO: 00..59) ---
         DECF    BCD_LO, F
 
@@ -32,22 +28,9 @@ CHK_SEC_TENS:
         MOVLW   0x0F
         ANDWF   BCD_HI, W
         SUBLW   0x09            ; C = 0 if > 9
-        BC      CHK_MIN_TENS
+        BC      DEC_TIMER_DONE
         MOVLW   0x06
         SUBWF   BCD_HI, F       ; 0xF -> 0x9
-
-CHK_MIN_TENS:
-        ; Minutes tens digit (0..9) -> Change 0x90/0x60 to 0x50/0xA0 if max is 59:59
-        MOVLW   0xF0
-        ANDWF   BCD_HI, W
-        SUBLW   0x90            ; C = 0 if > 9
-        BC      DEC_TIMER_DONE            ; Still 00..99, done
-        ; TODO: remove wrapping below, and add stopping routine when timer reaches 00:00.
-        MOVLW   0x60
-        SUBWF   BCD_HI, F       ; 0xF9 - 0x60 = 0x99
-
-        ; Wrapped past 00:00 -> 99:59
-        BSF     UNDERFLOW, 0
 
 DEC_TIMER_DONE:
         RETURN
