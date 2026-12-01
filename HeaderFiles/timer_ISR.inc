@@ -30,6 +30,7 @@ FOCUS_FINISHED:
     MOVWF   BCD_HI
     CLRF    BCD_LO
     BSF     TIMER_MODE, 0
+    BCF     T0CON, TMR0ON
     GOTO    TIMER0_TICK_DONE
 
 BREAK_FINISHED:
@@ -38,10 +39,10 @@ BREAK_FINISHED:
     MOVWF   BCD_HI
     CLRF    BCD_LO
     BCF     TIMER_MODE, 0
+    BCF     T0CON, TMR0ON
 
 TIMER0_TICK_DONE:
-    ;Clear TMR0 Interrupt Flag, and stop Timer0 until the next START/STOP button press.
-    BCF     T0CON, TMR0ON
+    ;Clear TMR0 Interrupt Flag
     BCF     INTCON,TMR0IF
 
     RETURN
