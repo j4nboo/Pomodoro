@@ -2,7 +2,7 @@
     MOVLW   0xFF
     MOVWF   TRISB
     CLRF    BUTTON_HELD
-    CLRF    BUTTON_DEBOUNCE_TICKS
+    CLRF    RBI_DEBOUNCE_TICKS
     CLRF    INT0_DEBOUNCE_TICKS
 
     ; INT0/RB0, INT1/RB1 and INT2/RB2 interrupt on a falling edge.

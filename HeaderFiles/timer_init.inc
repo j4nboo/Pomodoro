@@ -20,5 +20,4 @@
     BCF     INTCON, TMR0IF
     BSF     INTCON, TMR0IE
 
-    ;Start TMR0
-    BSF T0CON, TMR0ON
+    ; Leave TMR0 stopped until the debounced START/STOP press enables it.
