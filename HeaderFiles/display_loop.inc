@@ -6,15 +6,30 @@ Refresh_One_Digit:
     ;MOVFF   TABLAT, saved_tablat
 
     MOVF    DIGIT_IDX, W
-    BNZ     Pop_Current_Digit
+    BZ      Snapshot_Frame
+    BRA     Pop_Current_Digit
+Snapshot_Frame:
     ; Snapshot a complete frame, rightmost digit first.
     LFSR    1, STACK_BASE
     MOVLW   .1
     MOVWF   DISPLAY_POINT_IDX
+    MOVF    SETUP_PAGE, W
+    BZ      Snapshot_Confirmation
+    XORLW   .1
+    MOVLW   DISPLAY_NO_POINTS
+    BTFSC   STATUS, Z
+    MOVLW   DISPLAY_ALL_POINTS
+    MOVWF   DISPLAY_POINT_IDX
+    BTFSS   SETUP_BLANK, 0
+    BRA     Snapshot_Confirmation
+    MOVLW   DISPLAY_BLANK
+    BRA     Fill_Display_Frame
+Snapshot_Confirmation:
     MOVF    SKIP_CONFIRM_LO, W
     IORWF   SKIP_CONFIRM_HI, W
     BZ      Snapshot_View
     MOVLW   DISPLAY_H
+Fill_Display_Frame:
     MOVWF   POSTINC1
     MOVWF   POSTINC1
     MOVWF   POSTINC1
@@ -22,6 +37,14 @@ Refresh_One_Digit:
     BRA     Pop_Current_Digit
 
 Snapshot_View:
+    MOVF    SETUP_PAGE, F
+    BZ      Snapshot_Info
+    CLRF    POSTINC1
+    CLRF    POSTINC1
+    MOVF    INDF2, W
+    CALL    Push_Info_Minutes
+    BRA     Pop_Current_Digit
+Snapshot_Info:
     MOVF    INFO_PAGE, W
     BZ      Snapshot_Timer
     XORLW   .1
@@ -101,9 +124,13 @@ Pop_Current_Digit:
     CALL    bcd_7seg
     MOVWF   output
     MOVF    DISPLAY_POINT_IDX, W
+    XORLW   DISPLAY_ALL_POINTS
+    BZ      Set_Display_Point
+    MOVF    DISPLAY_POINT_IDX, W
     CPFSEQ  DIGIT_IDX
     BRA     Set_Ports
 
+Set_Display_Point:
     BSF     output, 7
 
 Set_Ports:
