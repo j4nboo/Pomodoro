@@ -7,8 +7,19 @@ Refresh_One_Digit:
 
     MOVF    DIGIT_IDX, W
     BNZ     Pop_Current_Digit
-    ; Snapshot MM:SS once per scan. Push rightmost digit first.
+    ; Snapshot the prompt or MM:SS once per scan, rightmost digit first.
     LFSR    1, STACK_BASE
+    MOVF    SKIP_CONFIRM_LO, W
+    IORWF   SKIP_CONFIRM_HI, W
+    BZ      Snapshot_Timer
+    MOVLW   DISPLAY_H
+    MOVWF   POSTINC1
+    MOVWF   POSTINC1
+    MOVWF   POSTINC1
+    MOVWF   POSTINC1
+    BRA     Pop_Current_Digit
+
+Snapshot_Timer:
     MOVF    BCD_LO, W
     ANDLW   0x0F
     MOVWF   POSTINC1

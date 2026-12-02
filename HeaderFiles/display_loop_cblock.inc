@@ -1,3 +1,5 @@
+DISPLAY_H EQU .10                 ; Index after the ten decimal glyphs.
+
     CBLOCK 0x010
 DIGIT_IDX
 SAVED_INPUT

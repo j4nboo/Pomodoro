@@ -1,48 +1,45 @@
 TMR0_ISR
-    ;Don't stop the timer for precision, just reload it with the initial value
-    ;(it will not have enough time to update, 64 MCs will have to pass
-    ;before TMR0 updates, assuming 64 prescaler was used for external 4MHz OSC).
-    ;The 2 instructions below will take only 4 Mcs, which is lower than 64 Mcs.
+    ; Reload the one-second interval.
+    MOVFF   TMR0_PRELOAD_HIGH, TMR0H
+    MOVFF   TMR0_PRELOAD_LOW, TMR0L
 
-    ;Reload TMR0 with initial value
-    MOVFF TMR0_PRELOAD_HIGH, TMR0H
-    MOVFF TMR0_PRELOAD_LOW, TMR0L
-
-    ; Check for 00:00 before decrementing, so the BCD value never wraps.
-    MOVF    BCD_HI, F
-    BNZ     TIMER0_DECREMENT
-    MOVF    BCD_LO, F
-    BNZ     TIMER0_DECREMENT
-    CALL    TIMER_FINISH_ROUTINE
-    GOTO    TIMER0_TICK_DONE
-
-TIMER0_DECREMENT:
+    ; A timer already at zero can advance without credit for completion.
+    MOVF    BCD_HI, W
+    IORWF   BCD_LO, W
+    BZ      TIMER0_ADVANCE_PHASE
     CALL    DEC_TIMER
-    GOTO    TIMER0_TICK_DONE
+    MOVF    BCD_HI, W
+    IORWF   BCD_LO, W
+    BNZ     TIMER0_TICK_DONE
 
-TIMER_FINISH_ROUTINE:
+    ; Only a focus countdown reaching zero earns a session.
     BTFSC   TIMER_MODE, 0
-    GOTO    BREAK_FINISHED
+    BRA     TIMER0_ADVANCE_PHASE
+    INCFSZ  SESSION_COUNT, W
+    MOVWF   SESSION_COUNT       ; Keep the count at 255 if it fills.
 
-FOCUS_FINISHED:
-    ; Focus ends: load 05:00.
-    MOVLW   0x01
-    MOVWF   BCD_HI
-    CLRF    BCD_LO
-    BSF     TIMER_MODE, 0
-    BCF     T0CON, TMR0ON
-    GOTO    TIMER0_TICK_DONE
-
-BREAK_FINISHED:
-    ; Break ends: load 25:00.
-    MOVLW   0x02
-    MOVWF   BCD_HI
-    CLRF    BCD_LO
-    BCF     TIMER_MODE, 0
-    BCF     T0CON, TMR0ON
-
+TIMER0_ADVANCE_PHASE:
+    CALL    TIMER_ADVANCE_PHASE
 TIMER0_TICK_DONE:
-    ;Clear TMR0 Interrupt Flag
-    BCF     INTCON,TMR0IF
+    BCF     INTCON, TMR0IF
+    RETURN
 
+; Shared by expiry and a confirmed skip. The next phase starts paused.
+TIMER_ADVANCE_PHASE:
+    BCF     T0CON, TMR0ON
+    MOVFF   TMR0_PRELOAD_HIGH, TMR0H
+    MOVFF   TMR0_PRELOAD_LOW, TMR0L
+    BCF     INTCON, TMR0IF
+    CLRF    SKIP_CONFIRM_LO
+    CLRF    SKIP_CONFIRM_HI
+    ; Discard an RB1 press already being debounced for the old phase.
+    BTFSS   INTCON3, INT1IE
+    BSF     BUTTON_HELD, 1
+
+    CLRF    BCD_LO
+    BTG     TIMER_MODE, 0
+    MOVLW   FOCUS_PRESET
+    BTFSC   TIMER_MODE, 0
+    MOVLW   BREAK_PRESET
+    MOVWF   BCD_HI
     RETURN

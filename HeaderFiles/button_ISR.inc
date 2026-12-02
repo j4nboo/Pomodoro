@@ -1,5 +1,5 @@
 ; RB0, RB1 and RB2 use their dedicated external interrupts.
-; Their application actions will be added with START, SET and MODE logic.
+; RB0 toggles the timer. RB1 requests and confirms a phase skip.
 INT0_ISR:
     BCF     INTCON, INT0IF
     BCF     INTCON, INT0IE      ; mask RB0 during debounce
@@ -8,7 +8,11 @@ INT0_ISR:
     RETURN
 
 INT1_ISR:
+    BCF     INTCON3, INT1IE      ; Poll RB1 until a stable release.
     BCF     INTCON3, INT1IF
+    CLRF    INT1_LAST_SAMPLE    ; The falling edge starts a low sample.
+    MOVLW   INT1_DEBOUNCE_INTERVAL
+    MOVWF   INT1_DEBOUNCE_TICKS
     RETURN
 
 INT2_ISR:
@@ -27,6 +31,8 @@ RB_CHANGE_ISR:
 
 ; Called on every 2 ms Timer2 interrupt. Sample after 20 ms quiet time.
 BUTTON_DEBOUNCE_TICK:
+    CALL    SKIP_CONFIRM_TICK
+    CALL    INT1_DEBOUNCE_TICK
     CALL    INT0_DEBOUNCE_TICK
     CALL    RBI_DEBOUNCE_TICK
     RETURN
@@ -86,6 +92,61 @@ INT0_REENABLE:
     BCF     INTCON, INT0IF
     BSF     INTCON, INT0IE
 STARTSTOP_DB_DONE:
+    RETURN
+
+; Require stable low to accept a press and stable high to accept release.
+INT1_DEBOUNCE_TICK:
+    BTFSC   INTCON3, INT1IE
+    RETURN
+    MOVF    PORTB, W
+    ANDLW   0x02
+    CPFSEQ  INT1_LAST_SAMPLE
+    BRA     INT1_LEVEL_CHANGED
+    MOVF    INT1_DEBOUNCE_TICKS, F
+    BZ      INT1_DEBOUNCE_DONE
+    DECFSZ  INT1_DEBOUNCE_TICKS, F
+    RETURN
+
+    BTFSC   INT1_LAST_SAMPLE, 1
+    BRA     INT1_RELEASED
+    BTFSC   BUTTON_HELD, 1
+    RETURN
+    BSF     BUTTON_HELD, 1
+    BRA     SKIP_ACCEPT_PRESS
+
+INT1_LEVEL_CHANGED:
+    MOVWF   INT1_LAST_SAMPLE
+    MOVLW   INT1_DEBOUNCE_INTERVAL
+    MOVWF   INT1_DEBOUNCE_TICKS
+    RETURN
+
+INT1_RELEASED:
+    BCF     BUTTON_HELD, 1
+    BCF     INTCON3, INT1IF
+    BSF     INTCON3, INT1IE
+INT1_DEBOUNCE_DONE:
+    RETURN
+
+; The first press opens the window. A second confirmed press changes phase.
+SKIP_ACCEPT_PRESS:
+    MOVF    SKIP_CONFIRM_LO, W
+    IORWF   SKIP_CONFIRM_HI, W
+    BNZ     TIMER_ADVANCE_PHASE
+    MOVLW   LOW SKIP_CONFIRM_INTERVAL
+    MOVWF   SKIP_CONFIRM_LO
+    MOVLW   HIGH SKIP_CONFIRM_INTERVAL
+    MOVWF   SKIP_CONFIRM_HI
+    RETURN
+
+SKIP_CONFIRM_TICK:
+    MOVF    SKIP_CONFIRM_LO, W
+    IORWF   SKIP_CONFIRM_HI, W
+    BZ      SKIP_CONFIRM_DONE
+    MOVLW   .1
+    SUBWF   SKIP_CONFIRM_LO, F
+    MOVLW   .0
+    SUBWFB  SKIP_CONFIRM_HI, F
+SKIP_CONFIRM_DONE:
     RETURN
 
 ; Packed BCD minutes 00..99. Seconds BCD_LO are deliberately untouched.

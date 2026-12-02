@@ -26,10 +26,11 @@ INIT
     MOVLW   0x0F
     MOVWF   ADCON1
 
-    MOVLW   0x2        ; Begin a 25:00 Pomodoro
+    MOVLW   FOCUS_PRESET
     MOVWF   BCD_HI
     CLRF    BCD_LO
     CLRF    TIMER_MODE ; Start with the focus preset
+    CLRF    SESSION_COUNT
     #include "../HeaderFiles/display_loop_init.inc"
     #include "../HeaderFiles/timer_init.inc"
     #include "../HeaderFiles/button_init.inc"
