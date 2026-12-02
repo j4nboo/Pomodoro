@@ -1,36 +1,27 @@
-    LIST	    P=18F4520
+    LIST        P=18F4520
 #include    <P18F4520.INC>
-    CONFIG	    OSC = XT
-    CONFIG	    WDT = OFF
-    CONFIG	    LVP = OFF
+    CONFIG      OSC = XT
+    CONFIG      WDT = OFF
+    CONFIG      LVP = OFF
     CONFIG      XINST = OFF
 
 #include "../HeaderFiles/timer_cblock.inc"
-
 #include "../HeaderFiles/display_loop_cblock.inc"
-
 #include "../HeaderFiles/button_cblock.inc"
+#include "../HeaderFiles/eeprom_cblock.inc"
 
     ORG 0000H
     GOTO INIT
     ORG 0008H
     #include "../HeaderFiles/interrupt_handling.inc"
-
-    ;s.t. If interrupted in STATUS sensitive instructions, the STATUS register will be restored to its original value
-    RETFIE FAST
+    RETFIE FAST                     ; Restore WREG, STATUS and BSR.
 
     ORG 00100H
 INIT
-
-    ;Digital I/O Configuration
     MOVLW   0x0F
-    MOVWF   ADCON1
+    MOVWF   ADCON1                  ; Digital I/O.
 
-    MOVLW   FOCUS_PRESET
-    MOVWF   BCD_HI
-    CLRF    BCD_LO
-    CLRF    TIMER_MODE ; Start with the focus preset
-    CLRF    SESSION_COUNT
+    CALL    EEPROM_RESTORE
     #include "../HeaderFiles/display_loop_init.inc"
     #include "../HeaderFiles/timer_init.inc"
     #include "../HeaderFiles/button_init.inc"
@@ -38,18 +29,14 @@ INIT
     BSF     INTCON, GIE
 
 MAIN
-    GOTO MAIN
+    CALL    EEPROM_SERVICE
+    BRA     MAIN
 
 #include "../HeaderFiles/display_loop.inc"
 #include "../HeaderFiles/timer_ISR.inc"
+#include "../HeaderFiles/eeprom.inc"
 #include "../HeaderFiles/button_ISR.inc"
-
-;DEC_TIMER (function name, input: 16-bit BCD, output: 16-bit BCD)
 #include "../HeaderFiles/decrement_4_digit_bcd_timer.inc"
-
-;bcd_7seg (function name, input: 8-bit BCD, output: 7-segment code)
 #include "../HeaderFiles/bcd_to_7seg.inc"
 
     END
-
-
