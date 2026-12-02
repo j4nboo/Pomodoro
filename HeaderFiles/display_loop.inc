@@ -38,6 +38,15 @@ Pop_Current_Digit:
     DECF    FSR1L, F
     MOVFF   INDF1, input
     CALL    bcd_7seg
+    MOVWF   output
+    MOVLW   .1
+    CPFSEQ  DIGIT_IDX
+    BRA     Set_Ports
+
+    BSF     output, 7
+
+Set_Ports:
+    MOVF    output, W
     CLRF    LATC
     MOVFF   DIGIT_IDX, LATD
     MOVWF   LATC

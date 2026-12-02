@@ -5,6 +5,7 @@ DIGIT_IDX
 SAVED_INPUT
 STACK_BASE:4
 input
+output
 ;saved_tblptrl
 ;saved_tblptrh
 ;saved_tblptru
