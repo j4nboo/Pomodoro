@@ -11,6 +11,8 @@
 
 #include "../HeaderFiles/button_cblock.inc"
 
+#include "../HeaderFiles/eeprom_cblock.inc"
+
     ORG 0000H
     GOTO INIT
     ORG 0008H
