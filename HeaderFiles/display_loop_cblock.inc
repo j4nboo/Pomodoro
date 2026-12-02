@@ -8,6 +8,8 @@ DISPLAY_BLANK EQU .16
 DISPLAY_NO_POINTS EQU .4
 DISPLAY_ALL_POINTS EQU .5
 INFO_VIEW_INTERVAL EQU .1500       ; 3 s at one tick per 2 ms.
+DISPLAY_PWM_MAX EQU .199           ; 1592 us plus ISR latency in a 2 ms slot.
+DISPLAY_BREATH_FRAMES EQU .16      ; 16 x 8 ms per step, 64 steps per breath.
 
     CBLOCK 0x010
 DIGIT_IDX
@@ -18,6 +20,9 @@ output
 DISPLAY_POINT_IDX
 DISPLAY_HUNDREDS
 DISPLAY_TENS
+DISPLAY_PWM_TICKS
+DISPLAY_BREATH_INDEX
+DISPLAY_BREATH_FRAMES_LEFT
 ;saved_tblptrl
 ;saved_tblptrh
 ;saved_tblptru

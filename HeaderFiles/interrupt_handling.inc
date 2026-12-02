@@ -1,3 +1,6 @@
+    ; End the LED pulse before servicing lower-urgency work.
+    BTFSC   PIR2, TMR3IF
+    CALL    Display_PWM_Off
     BTFSC   INTCON, TMR0IF
     CALL    TMR0_ISR
     BTFSC   PIR1, TMR2IF

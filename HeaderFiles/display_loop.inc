@@ -9,6 +9,7 @@ Refresh_One_Digit:
     BZ      Snapshot_Frame
     BRA     Pop_Current_Digit
 Snapshot_Frame:
+    CALL    Display_Update_Brightness
     ; Snapshot a complete frame, rightmost digit first.
     LFSR    1, STACK_BASE
     MOVLW   .1
@@ -134,10 +135,16 @@ Set_Display_Point:
     BSF     output, 7
 
 Set_Ports:
-    MOVF    output, W
     CLRF    LATC
     MOVFF   DIGIT_IDX, LATD
-    MOVWF   LATC
+    BCF     T3CON, TMR3ON
+    BCF     PIR2, TMR3IF
+    SETF    TMR3H
+    MOVF    DISPLAY_PWM_TICKS, W
+    SUBLW   .0                    ; Load 65536 minus the on-time in ticks.
+    MOVWF   TMR3L
+    MOVFF   output, LATC
+    BSF     T3CON, TMR3ON
 
     ;when DIGIT_IDX = 4, it will wrap to 0, and the next digit will be displayed on the next scan.
     INCF    DIGIT_IDX, F
@@ -151,6 +158,57 @@ Set_Ports:
     BCF     PIR1, TMR2IF
     CALL    BUTTON_DEBOUNCE_TICK
     RETURN
+
+Display_PWM_Off:
+    CLRF    LATC
+    BCF     T3CON, TMR3ON
+    BCF     PIR2, TMR3IF
+    RETURN
+
+; Hold one duty across all four digits. Break starts at the focus duty,
+; then follows a cosine-shaped fade down and up over about 8.2 seconds.
+Display_Update_Brightness:
+    BTFSC   TIMER_MODE, 0
+    BRA     Display_Update_Breath
+    MOVLW   DISPLAY_PWM_MAX
+    MOVWF   DISPLAY_PWM_TICKS
+    CLRF    DISPLAY_BREATH_INDEX
+    MOVLW   .1
+    MOVWF   DISPLAY_BREATH_FRAMES_LEFT
+    RETURN
+
+Display_Update_Breath:
+    DECFSZ  DISPLAY_BREATH_FRAMES_LEFT, F
+    RETURN
+    MOVLW   DISPLAY_BREATH_FRAMES
+    MOVWF   DISPLAY_BREATH_FRAMES_LEFT
+    MOVLW   LOW Display_Breath_Table
+    ADDWF   DISPLAY_BREATH_INDEX, W
+    MOVWF   TBLPTRL
+    MOVLW   HIGH Display_Breath_Table
+    MOVWF   TBLPTRH
+    MOVLW   UPPER Display_Breath_Table
+    MOVWF   TBLPTRU
+    MOVLW   .0
+    ADDWFC  TBLPTRH, F
+    ADDWFC  TBLPTRU, F
+    TBLRD*
+    MOVFF   TABLAT, DISPLAY_PWM_TICKS
+    INCF    DISPLAY_BREATH_INDEX, F
+    MOVLW   0x3F
+    ANDWF   DISPLAY_BREATH_INDEX, F
+    RETURN
+
+; Timer3 counts per 2 ms digit slot, from 200 us to about 1.6 ms.
+Display_Breath_Table:
+    db DISPLAY_PWM_MAX, DISPLAY_PWM_MAX, .197, .195, .192, .189, .184, .179
+    db .174, .167, .160, .153, .145, .137, .129, .121
+    db .112, .103, .95, .87, .79, .71, .64, .57
+    db .50, .45, .40, .35, .32, .29, .27, .25
+    db .25, .25, .27, .29, .32, .35, .40, .45
+    db .50, .57, .64, .71, .79, .87, .95, .103
+    db .112, .121, .129, .137, .145, .153, .160, .167
+    db .174, .179, .184, .189, .192, .195, .197, DISPLAY_PWM_MAX
 
 ; W holds a packed BCD preset. Push its ones digit followed by its tens.
 Push_Info_Minutes:
