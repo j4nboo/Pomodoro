@@ -8,6 +8,9 @@
     CLRF    INT1_LAST_SAMPLE
     CLRF    SKIP_CONFIRM_LO
     CLRF    SKIP_CONFIRM_HI
+    CLRF    INFO_PAGE
+    CLRF    INFO_TIMEOUT_LO
+    CLRF    INFO_TIMEOUT_HI
 
     ; INT0/RB0, INT1/RB1 and INT2/RB2 interrupt on a falling edge.
     BCF     INTCON2, INTEDG0

@@ -1,4 +1,10 @@
-DISPLAY_H EQU .10                 ; Index after the ten decimal glyphs.
+DISPLAY_H EQU .10
+DISPLAY_S EQU .11
+DISPLAY_C EQU .12
+DISPLAY_F EQU .13
+DISPLAY_b EQU .14
+DISPLAY_r EQU .15
+INFO_VIEW_INTERVAL EQU .1500       ; 3 s at one tick per 2 ms.
 
     CBLOCK 0x010
 DIGIT_IDX
@@ -6,6 +12,9 @@ SAVED_INPUT
 STACK_BASE:4
 input
 output
+DISPLAY_POINT_IDX
+DISPLAY_HUNDREDS
+DISPLAY_TENS
 ;saved_tblptrl
 ;saved_tblptrh
 ;saved_tblptru
